@@ -1,0 +1,26 @@
+# .NET build output
+**/bin/
+**/obj/
+
+# Local environment/config secrets
+.env
+.env.*
+**/appsettings.Development.json
+**/appsettings.*.local.json
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# IDE/editor
+.DS_Store
+*.swp
+*.swo
+
+# Node/frontend dependencies and build output
+**/node_modules/
+**/dist/
+**/.next/
+**/coverage/

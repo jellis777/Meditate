@@ -1,0 +1,6 @@
+@Meditate.Api_HostAddress = http://localhost:5172
+
+GET {{Meditate.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
