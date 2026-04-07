@@ -60,9 +60,23 @@ builder.Services.AddScoped<IMeditationService, MeditationService>();
 builder.Services.AddScoped<IPlanService, PlanService>();
 builder.Services.AddScoped<IPrayerService, PrayerService>();
 builder.Services.AddScoped<IVerseSelectionService, VerseSelectionService>();
+builder.Services.AddScoped<IBibleTextService, BibleTextService>();
+builder.Services.AddScoped<IScriptureService, ScriptureService>();
 
 // Add controllers
 builder.Services.AddControllers();
+
+// Add CORS
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:5173", "http://localhost:3000", "http://localhost:3001")
+            .AllowAnyMethod()
+            .AllowAnyHeader();
+    });
+});
 
 // Swagger + JWT bearer auth 
 builder.Services.AddEndpointsApiExplorer();
@@ -97,6 +111,8 @@ var app = builder.Build();
 // Middleware
 app.UseSwagger();
 app.UseSwaggerUI();
+
+app.UseCors();
 
 app.UseHttpsRedirection();
 

@@ -8,4 +8,8 @@ public class TodayMeditationDto
     public string? PlanDayTitle { get; set; }
     public string? PlanDayTheme { get; set; }
     public string? CustomSummary { get; set; }
+    public string? AiSummary { get; set; }
+    public List<string> PrayerSuggestions { get; set; } = new();
+    public List<string> ActionSuggestions { get; set; } = new();
+    public DateTime? AiGeneratedAt { get; set; }
 }

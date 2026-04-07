@@ -9,4 +9,6 @@ public class GenerateDayResponseDto
     public List<string> PrayerSuggestions { get; set; } = new();
 
     public List<string> ActionSuggestions { get; set; } = new();
+
+    public DateTime? GeneratedAt { get; set; }
 }

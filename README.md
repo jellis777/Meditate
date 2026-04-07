@@ -1,27 +1,150 @@
 # Meditate
 
-Monorepo layout:
+Meditate is a full-stack daily spiritual reflection app.
+
+It helps a signed-in user:
+
+- follow a Bible plan
+- read today's scripture
+- select verses for reflection
+- generate AI-assisted summary, prayer ideas, and action steps
+- persist and reload AI output for today's meditation
+
+## Tech Stack
+
+- Backend: ASP.NET Core Web API, EF Core, SQL Server, JWT auth
+- Frontend: React + TypeScript + Vite + Tailwind
+- AI: OpenAI API (configured via environment variable or configuration)
+
+## Repository Layout
 
 ```text
-backend/   ASP.NET Core Web API
-frontend/  Frontend app
+backend/   ASP.NET Core API
+frontend/  React + TypeScript client
 ```
 
-## Backend
+## Quick Start
+
+### 1. Prerequisites
+
+- .NET SDK 10.x
+- Node.js 20+
+- SQL Server (local or container)
+
+### 2. Configure Backend
+
+1. Copy [backend/appsettings.example.json](backend/appsettings.example.json) to `backend/appsettings.Development.json`.
+2. Set a strong JWT key and local DB connection string.
+3. Set OpenAI key (recommended via env var):
+
+```bash
+export OPENAI_API_KEY="your_key_here"
+```
+
+### 3. Run Backend
 
 ```bash
 cd backend
+dotnet ef database update
 dotnet run
 ```
 
-## Secrets
+API default URL:
 
-Do not commit real API keys, JWT secrets, or local database passwords.
+- `http://localhost:5172`
 
-Use one of these instead:
+### 4. Configure Frontend
+
+1. Copy [frontend/.env.example](frontend/.env.example) to `frontend/.env.local`.
+2. Confirm `VITE_API_BASE_URL` points to the backend.
+
+### 5. Run Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend default URL:
+
+- `http://localhost:5173`
+
+## Build Commands
+
+Backend:
+
+```bash
+cd backend
+dotnet build
+```
+
+Frontend:
+
+```bash
+cd frontend
+npm run build
+```
+
+## Security and Secrets
+
+Never commit:
+
+- API keys
+- JWT secrets
+- production DB passwords
+- `.env` files with real credentials
+- `appsettings.Development.json` with sensitive values
+
+Use instead:
 
 - environment variables
 - .NET user secrets
-- local-only config files ignored by Git
+- local-only files already ignored by Git
 
-For OpenAI, `AiService` checks `OPENAI_API_KEY` first, then `OpenAI:ApiKey` from configuration.
+OpenAI resolution order in backend:
+
+1. `OPENAI_API_KEY` environment variable
+2. `OpenAI:ApiKey` in app configuration
+
+## GitHub Safety Checklist
+
+Before publishing or opening a PR:
+
+1. Confirm no secrets are staged:
+
+```bash
+git status
+git diff --staged
+```
+
+1. If a secret was accidentally committed, rotate it immediately and remove it from history.
+
+1. Ensure CI passes locally:
+
+```bash
+cd backend && dotnet build
+cd ../frontend && npm run build
+```
+
+1. Keep dependencies updated and review alerts from Dependabot and GitHub Security tab.
+
+## API Notes
+
+- Authentication uses Bearer JWT tokens.
+- AI generation endpoint remains:
+  - `POST /api/ai/generate-day`
+- Today meditation endpoint returns saved AI data:
+  - `GET /api/meditation/today`
+
+## Troubleshooting
+
+- If you see `BadImageFormatException` during active development:
+  1. stop watch processes
+  2. run `dotnet clean && dotnet build`
+  3. start backend again
+
+- If frontend HMR shows old parse errors after a fix:
+  1. stop dev server
+  2. run `npm run build` to confirm syntax
+  3. restart `npm run dev`

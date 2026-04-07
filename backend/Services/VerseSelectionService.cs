@@ -85,6 +85,33 @@ public class VerseSelectionService : IVerseSelectionService
         return true;
     }
 
+    public async Task<bool> DeleteVerseSelectionAsync(string userId, int id)
+    {
+        var selection = await _context.VerseSelections
+            .FirstOrDefaultAsync(vs => vs.Id == id);
+
+        if (selection is null)
+        {
+            return false;
+        }
+
+        var meditationOwnerId = await _context.DailyMeditations
+            .AsNoTracking()
+            .Where(m => m.Id == selection.DailyMeditationId)
+            .Select(m => m.UserId)
+            .FirstOrDefaultAsync();
+
+        if (meditationOwnerId != userId)
+        {
+            throw new UnauthorizedAccessException();
+        }
+
+        _context.VerseSelections.Remove(selection);
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
     private static VerseSelectionDto MapToDto(VerseSelection verseSelection)
     {
         return new VerseSelectionDto

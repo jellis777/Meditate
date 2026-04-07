@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Meditate.Api.Data;
 using Meditate.Api.DTOs.Meditation;
 using Meditate.Api.Interfaces;
@@ -8,6 +9,11 @@ namespace Meditate.Api.Services;
 
 public class MeditationService : IMeditationService
 {
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
+
     private readonly AppDbContext _context;
 
     public MeditationService(AppDbContext context)
@@ -85,7 +91,21 @@ public class MeditationService : IMeditationService
             BiblePlanDayId = meditation.BiblePlanDayId,
             PlanDayTitle = meditation.BiblePlanDay?.Title,
             PlanDayTheme = meditation.BiblePlanDay?.Theme,
-            CustomSummary = meditation.CustomSummary
+            CustomSummary = meditation.CustomSummary,
+            AiSummary = meditation.AiSummary,
+            PrayerSuggestions = DeserializeStringList(meditation.AiPrayerSuggestionsJson),
+            ActionSuggestions = DeserializeStringList(meditation.AiActionSuggestionsJson),
+            AiGeneratedAt = meditation.AiGeneratedAt
         };
+    }
+
+    private static List<string> DeserializeStringList(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return new List<string>();
+        }
+
+        return JsonSerializer.Deserialize<List<string>>(json, JsonOptions) ?? new List<string>();
     }
 }

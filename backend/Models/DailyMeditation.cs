@@ -9,6 +9,10 @@ public class DailyMeditation
     public int? BiblePlanDayId { get; set; }
 
     public string? CustomSummary { get; set; }
+    public string? AiSummary { get; set; }
+    public string? AiPrayerSuggestionsJson { get; set; }
+    public string? AiActionSuggestionsJson { get; set; }
+    public DateTime? AiGeneratedAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 

@@ -11,6 +11,10 @@ namespace Meditate.Api.Services;
 public class AiService : IAiService
 {
     private const string OpenAiModel = "gpt-4.1-mini";
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
 
     private readonly AppDbContext _context;
     private readonly HttpClient _httpClient;
@@ -31,7 +35,6 @@ public class AiService : IAiService
     public async Task<GenerateDayResponseDto?> GenerateDayAsync(string userId, GenerateDayRequestDto dto)
     {
         var meditation = await _context.DailyMeditations
-            .AsNoTracking()
             .Include(item => item.VerseSelections)
             .Include(item => item.JournalEntries)
             .Include(item => item.BiblePlanDay)
@@ -57,12 +60,24 @@ public class AiService : IAiService
         var prompt = BuildPrompt(meditation);
         var openAiResult = await RequestGeneratedDayAsync(prompt);
 
+        var prayerSuggestions = openAiResult.PrayerSuggestions ?? new List<string>();
+        var actionSuggestions = openAiResult.ActionSuggestions ?? new List<string>();
+
+        meditation.AiSummary = openAiResult.Summary;
+        meditation.AiPrayerSuggestionsJson = JsonSerializer.Serialize(prayerSuggestions, JsonOptions);
+        meditation.AiActionSuggestionsJson = JsonSerializer.Serialize(actionSuggestions, JsonOptions);
+        meditation.AiGeneratedAt = DateTime.UtcNow;
+        meditation.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
         return new GenerateDayResponseDto
         {
             DailyMeditationId = meditation.Id,
-            Summary = openAiResult.Summary,
-            PrayerSuggestions = openAiResult.PrayerSuggestions ?? new List<string>(),
-            ActionSuggestions = openAiResult.ActionSuggestions ?? new List<string>()
+            Summary = meditation.AiSummary ?? string.Empty,
+            PrayerSuggestions = prayerSuggestions,
+            ActionSuggestions = actionSuggestions,
+            GeneratedAt = meditation.AiGeneratedAt
         };
     }
 
@@ -105,7 +120,7 @@ public class AiService : IAiService
 
         var completion = JsonSerializer.Deserialize<ChatCompletionResponse>(
             responseContent,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            JsonOptions);
 
         var content = completion?.Choices.FirstOrDefault()?.Message.Content;
 
@@ -116,7 +131,7 @@ public class AiService : IAiService
 
         var result = JsonSerializer.Deserialize<GeneratedDayResult>(
             content,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            JsonOptions);
 
         if (result is null)
         {

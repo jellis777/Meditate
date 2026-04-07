@@ -221,6 +221,18 @@ namespace Meditate.Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AiActionSuggestionsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("AiGeneratedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("AiPrayerSuggestionsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AiSummary")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("BiblePlanDayId")
                         .HasColumnType("int");
 
