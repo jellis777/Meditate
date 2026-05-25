@@ -23,6 +23,34 @@ backend/   ASP.NET Core API
 frontend/  React + TypeScript client
 ```
 
+## Architecture Overview
+
+High-level flow for daily usage:
+
+```mermaid
+flowchart LR
+  UI[React UI] --> Hook[useDashboardData hook]
+  Hook --> API[Axios API client]
+  API --> Controllers[ASP.NET Controllers]
+  Controllers --> Services[Application Services]
+  Services --> DB[(SQL Server via EF Core)]
+  Services --> OpenAI[OpenAI API]
+  DB --> Services
+  OpenAI --> Services
+```
+
+Key frontend separation:
+
+- Components render UI cards and pages.
+- Hooks manage async logic and local feature state.
+- Context provides global auth state.
+
+Key backend separation:
+
+- Controllers handle HTTP contracts.
+- Services hold business logic.
+- AppDbContext defines relationships/indexes and persistence.
+
 ## Quick Start
 
 ### 1. Prerequisites
@@ -39,6 +67,22 @@ frontend/  React + TypeScript client
 
 ```bash
 export OPENAI_API_KEY="your_key_here"
+```
+
+Optional: run SQL Server using Docker (if you do not have a local SQL instance):
+
+```bash
+docker run --name meditate-sql \
+  -e "ACCEPT_EULA=Y" \
+  -e "MSSQL_SA_PASSWORD=YourNewPassword10" \
+  -p 1433:1433 \
+  -d mcr.microsoft.com/mssql/server:2022-latest
+```
+
+Then use a connection string similar to:
+
+```text
+Server=localhost,1433;Database=MeditateDb;User Id=sa;Password=YourNewPassword10;TrustServerCertificate=True
 ```
 
 ### 3. Run Backend
@@ -144,7 +188,23 @@ cd ../frontend && npm run build
   2. run `dotnet clean && dotnet build`
   3. start backend again
 
+- If backend cannot connect to SQL Server on `localhost,1433`:
+  1. verify Docker Desktop is running
+  2. verify container is up: `docker ps`
+  3. confirm password and connection string match
+  4. run `dotnet ef database update` again
+
 - If frontend HMR shows old parse errors after a fix:
   1. stop dev server
   2. run `npm run build` to confirm syntax
   3. restart `npm run dev`
+
+## Interview Demo Notes
+
+Suggested 5-minute sequence:
+
+1. Problem and value (30s)
+2. User flow demo: login -> dashboard -> verse select -> journal -> AI generate (2m)
+3. Architecture walkthrough using the flow diagram above (1m)
+4. Show one hook and one DbContext relationship example (1m)
+5. Challenge story: SQL connectivity solved with Docker (30s)
