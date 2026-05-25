@@ -65,11 +65,11 @@ function ScriptureCard({
                               onVerseClick(verse.referenceLabel, verse.text)
                             }
                             disabled={isSaving}
-                            className={`w-full rounded-lg border px-4 py-4 text-left text-base leading-7 ${
+                            className={`w-full rounded-lg border px-4 py-4 text-left text-base leading-7 transition-colors duration-200 ${
                               isSelected
                                 ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
                                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-                            } disabled:cursor-not-allowed disabled:opacity-80`}
+                            } disabled:cursor-not-allowed`}
                           >
                             <p className="text-base font-semibold text-slate-500">
                               {verse.referenceLabel}
@@ -77,13 +77,6 @@ function ScriptureCard({
                             <p className="mt-3 whitespace-pre-line text-lg leading-8">
                               {verse.text}
                             </p>
-                            {isSaving ? (
-                              <p className="mt-3 text-sm text-slate-500">
-                                {verse.referenceLabel in selectedVerseMap
-                                  ? 'Removing...'
-                                  : 'Saving selection...'}
-                              </p>
-                            ) : null}
                           </button>
                         );
                       })}

@@ -261,24 +261,49 @@ export function useDashboardData() {
       setVerseSelectionError(null);
 
       if (existingId !== undefined) {
-        await deleteVerseSelection(existingId);
+        // Optimistically remove selection so the UI toggles immediately.
         setSelectedVerseMap((current) => {
           const next = { ...current };
           delete next[referenceLabel];
           return next;
         });
+
+        await deleteVerseSelection(existingId);
       } else {
+        // Use a temporary local id for optimistic highlight while request is in flight.
+        const temporaryId = -Date.now();
+
+        setSelectedVerseMap((current) => ({
+          ...current,
+          [referenceLabel]: temporaryId,
+        }));
+
         const saved = await createVerseSelection({
           dailyMeditationId: meditation.id,
           referenceLabel,
           verseTextSnapshot: verseText,
         });
+
         setSelectedVerseMap((current) => ({
           ...current,
           [referenceLabel]: saved.id,
         }));
       }
     } catch (saveError) {
+      // Roll back optimistic state if persistence fails.
+      if (existingId !== undefined) {
+        setSelectedVerseMap((current) => ({
+          ...current,
+          [referenceLabel]: existingId,
+        }));
+      } else {
+        setSelectedVerseMap((current) => {
+          const next = { ...current };
+          delete next[referenceLabel];
+          return next;
+        });
+      }
+
       setVerseSelectionError(
         getErrorMessage(saveError, 'Unable to update that verse selection.'),
       );

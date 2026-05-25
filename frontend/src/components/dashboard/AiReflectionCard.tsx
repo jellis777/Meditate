@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { GenerateAiDayResponse } from '../../types/ai';
 
 type AiReflectionCardProps = {
@@ -13,6 +14,28 @@ function AiReflectionCard({
   aiReflection,
   onGenerateAiReflection,
 }: AiReflectionCardProps) {
+  const [prayerChecks, setPrayerChecks] = useState<Record<string, boolean>>({});
+  const [actionChecks, setActionChecks] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setPrayerChecks({});
+    setActionChecks({});
+  }, [aiReflection?.generatedAt]);
+
+  const togglePrayerCheck = (suggestion: string) => {
+    setPrayerChecks((current) => ({
+      ...current,
+      [suggestion]: !current[suggestion],
+    }));
+  };
+
+  const toggleActionCheck = (suggestion: string) => {
+    setActionChecks((current) => ({
+      ...current,
+      [suggestion]: !current[suggestion],
+    }));
+  };
+
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -48,15 +71,15 @@ function AiReflectionCard({
           ) : null}
 
           <div>
-            <p className="text-base font-medium text-slate-500">Summary</p>
-            <p className="mt-2 rounded-md bg-slate-50 px-4 py-3 text-lg leading-8 text-slate-700">
+            <p className="text-base font-bold text-slate-900">Summary</p>
+            <p className="mt-2 rounded-md bg-slate-50 px-4 py-3 text-center text-lg leading-8 text-slate-700">
               {aiReflection.summary}
             </p>
           </div>
 
           <div>
-            <p className="text-base font-medium text-slate-500">
-              Prayer suggestions
+            <p className="text-base font-bold text-slate-900">
+              Prayer Suggestions
             </p>
             {aiReflection.prayerSuggestions.length > 0 ? (
               <ul className="mt-2 space-y-2">
@@ -65,7 +88,15 @@ function AiReflectionCard({
                     key={suggestion}
                     className="rounded-md bg-slate-50 px-4 py-3 text-base text-slate-700"
                   >
-                    {suggestion}
+                    <label className="flex items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(prayerChecks[suggestion])}
+                        onChange={() => togglePrayerCheck(suggestion)}
+                        className="mt-1 h-4 w-4"
+                      />
+                      <span>{suggestion}</span>
+                    </label>
                   </li>
                 ))}
               </ul>
@@ -77,8 +108,8 @@ function AiReflectionCard({
           </div>
 
           <div>
-            <p className="text-base font-medium text-slate-500">
-              Action suggestions
+            <p className="text-base font-bold text-slate-900">
+              Action Suggestions
             </p>
             {aiReflection.actionSuggestions.length > 0 ? (
               <ul className="mt-2 space-y-2">
@@ -87,7 +118,15 @@ function AiReflectionCard({
                     key={suggestion}
                     className="rounded-md bg-slate-50 px-4 py-3 text-base text-slate-700"
                   >
-                    {suggestion}
+                    <label className="flex items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(actionChecks[suggestion])}
+                        onChange={() => toggleActionCheck(suggestion)}
+                        className="mt-1 h-4 w-4"
+                      />
+                      <span>{suggestion}</span>
+                    </label>
                   </li>
                 ))}
               </ul>
