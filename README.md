@@ -198,13 +198,3 @@ cd ../frontend && npm run build
   1. stop dev server
   2. run `npm run build` to confirm syntax
   3. restart `npm run dev`
-
-## Interview Demo Notes
-
-Suggested 5-minute sequence:
-
-1. Problem and value (30s)
-2. User flow demo: login -> dashboard -> verse select -> journal -> AI generate (2m)
-3. Architecture walkthrough using the flow diagram above (1m)
-4. Show one hook and one DbContext relationship example (1m)
-5. Challenge story: SQL connectivity solved with Docker (30s)
