@@ -1,1 +1,30 @@
 @import 'tailwindcss';
+
+:root {
+  --app-bg: #f4f1e8;
+  --app-ink: #1f2937;
+  --app-accent: #0e7490;
+  --app-surface: #fffdf8;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Avenir Next', 'Segoe UI', 'Trebuchet MS', sans-serif;
+  color: var(--app-ink);
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(14, 116, 144, 0.14),
+      transparent 34%
+    ),
+    radial-gradient(circle at 90% 0%, rgba(217, 119, 6, 0.12), transparent 32%),
+    linear-gradient(180deg, #faf8f2 0%, var(--app-bg) 100%);
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Iowan Old Style', 'Baskerville', Georgia, serif;
+  letter-spacing: -0.01em;
+}

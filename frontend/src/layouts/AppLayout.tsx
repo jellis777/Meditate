@@ -11,26 +11,26 @@ function AppLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white px-4 py-3">
+    <div className="min-h-screen">
+      <header className="border-b border-slate-200/80 bg-white/80 px-4 py-4 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <Link
             to="/dashboard"
-            className="text-lg font-semibold text-slate-900"
+            className="text-xl font-semibold tracking-tight text-slate-900"
           >
             Meditate
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
           >
             Logout
           </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="mx-auto max-w-5xl px-4 py-8 md:py-10">
         <Outlet />
       </main>
     </div>

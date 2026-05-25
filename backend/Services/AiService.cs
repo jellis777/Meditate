@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Meditate.Api.Data;
 using Meditate.Api.DTOs.AI;
+using Meditate.Api.DTOs.Scripture;
 using Meditate.Api.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,15 +18,18 @@ public class AiService : IAiService
     };
 
     private readonly AppDbContext _context;
+    private readonly IBibleTextService _bibleTextService;
     private readonly HttpClient _httpClient;
     private readonly string _apiKey;
 
     public AiService(
         AppDbContext context,
+        IBibleTextService bibleTextService,
         HttpClient httpClient,
         IConfiguration configuration)
     {
         _context = context;
+        _bibleTextService = bibleTextService;
         _httpClient = httpClient;
         _apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY")
             ?? configuration["OpenAI:ApiKey"]
@@ -57,7 +61,7 @@ public class AiService : IAiService
                 "OpenAI API key is missing. Set OPENAI_API_KEY or OpenAI:ApiKey in configuration.");
         }
 
-        var prompt = BuildPrompt(meditation);
+        var prompt = await BuildPromptAsync(meditation);
         var openAiResult = await RequestGeneratedDayAsync(prompt);
 
         var prayerSuggestions = openAiResult.PrayerSuggestions ?? new List<string>();
@@ -144,12 +148,34 @@ public class AiService : IAiService
         return result;
     }
 
-    private static string BuildPrompt(Models.DailyMeditation meditation)
+    private async Task<string> BuildPromptAsync(Models.DailyMeditation meditation)
     {
         var readings = meditation.BiblePlanDay?.Readings
             .OrderBy(reading => reading.SortOrder)
-            .Select(reading => reading.ReferenceLabel)
-            .ToList() ?? new List<string>();
+            .ToList() ?? new List<Models.BiblePlanDayReading>();
+
+        var passageBlocks = new List<string>();
+
+        foreach (var reading in readings)
+        {
+            var passageVerses = await _bibleTextService.GetPassageVersesAsync(
+                reading.Book,
+                reading.StartChapter,
+                reading.StartVerse,
+                reading.EndChapter,
+                reading.EndVerse);
+
+            if (passageVerses.Count == 0)
+            {
+                passageBlocks.Add($"{reading.ReferenceLabel}: No passage text available");
+                continue;
+            }
+
+            passageBlocks.Add(
+                string.Join(
+                    Environment.NewLine,
+                    passageVerses.Select(verse => $"{verse.ReferenceLabel}: {verse.Text}")));
+        }
 
         var verses = meditation.VerseSelections
             .OrderBy(selection => selection.Id)
@@ -176,7 +202,9 @@ public class AiService : IAiService
         promptBuilder.AppendLine();
         promptBuilder.AppendLine($"Plan day title: {meditation.BiblePlanDay?.Title ?? "None"}");
         promptBuilder.AppendLine($"Plan day theme: {meditation.BiblePlanDay?.Theme ?? "None"}");
-        promptBuilder.AppendLine($"Plan readings: {FormatList(readings)}");
+        promptBuilder.AppendLine($"Plan readings: {FormatList(readings.Select(reading => reading.ReferenceLabel).ToList())}");
+        promptBuilder.AppendLine("Passage text:");
+        promptBuilder.AppendLine(FormatList(passageBlocks));
         promptBuilder.AppendLine($"Selected verses: {FormatList(verses)}");
         promptBuilder.AppendLine($"Journal entries: {FormatList(journals)}");
 
