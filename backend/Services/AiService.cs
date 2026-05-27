@@ -96,11 +96,13 @@ public class AiService : IAiService
             {
                 new
                 {
+                    // Policy
                     role = "system",
                     content = "You generate concise Christian meditation summaries plus practical prayer and action suggestions. Return valid JSON only."
                 },
                 new
                 {
+                    // Payload
                     role = "user",
                     content = prompt
                 }

@@ -23,7 +23,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        base.OnModelCreating(builder);
+        base.OnModelCreating(builder); // Identity creates its own tables and relationships first
 
         builder.Entity<BiblePlan>()
             .HasMany(plan => plan.Days)
@@ -72,7 +72,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             .HasForeignKey(meditation => meditation.BiblePlanDayId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        builder.Entity<DailyMeditation>()
+        builder.Entity<DailyMeditation>()    // One daily Meditation per user per day
             .HasIndex(meditation => new { meditation.UserId, meditation.MeditationDate })
             .IsUnique();
 

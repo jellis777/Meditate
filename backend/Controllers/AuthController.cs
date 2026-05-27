@@ -16,8 +16,8 @@ public class AuthController : ControllerBase
         _authService = authService;
     }
 
-    [AllowAnonymous]
-    [HttpPost("register")]
+    [AllowAnonymous]   // allow with no token
+    [HttpPost("register")]  //responds to HttpPost api/auth/register 
     public async Task<ActionResult<AuthResponseDto>> Register([FromBody] RegisterDto dto)
     {
         try
@@ -32,7 +32,7 @@ public class AuthController : ControllerBase
     }
 
     [AllowAnonymous]
-    [HttpPost("login")]
+    [HttpPost("login")]  // api/auth/login
     public async Task<ActionResult<AuthResponseDto>> Login([FromBody] LoginDto dto)
     {
         var response = await _authService.LoginAsync(dto);

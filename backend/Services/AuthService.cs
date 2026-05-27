@@ -37,6 +37,7 @@ public class AuthService : IAuthService
             Email = dto.Email
         };
 
+        // Identity hashes password and writes to DB. 
         var result = await _userManager.CreateAsync(user, dto.Password);
 
         if (!result.Succeeded)
@@ -57,6 +58,7 @@ public class AuthService : IAuthService
             return null;
         }
 
+        // Checks password hash match.
         var isPasswordValid = await _userManager.CheckPasswordAsync(user, dto.Password);
 
         if (!isPasswordValid)
@@ -90,10 +92,11 @@ public class AuthService : IAuthService
 
         var claims = new List<Claim>
         {
-            new(ClaimTypes.NameIdentifier, user.Id),
+            new(ClaimTypes.NameIdentifier, user.Id),  // Used to identify current user. 
             new(ClaimTypes.Email, user.Email ?? string.Empty)
         };
 
+        // Builds symmetric signing key from secret (jwtKey); 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
@@ -104,6 +107,7 @@ public class AuthService : IAuthService
             expires: DateTime.UtcNow.AddDays(7),
             signingCredentials: credentials);
 
+        // serialize token to compact JWT string.
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 }

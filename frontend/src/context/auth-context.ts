@@ -1,6 +1,7 @@
 import { createContext } from 'react';
 import type { AuthPayload } from '../api/authApi';
 
+// The shape all consumers receive.
 export type AuthContextValue = {
   token: string | null;
   isAuthenticated: boolean;

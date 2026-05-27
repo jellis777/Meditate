@@ -28,6 +28,7 @@ public class DashboardService : IDashboardService
             return null;
         }
 
+        // Clamp min to 1 and max to plan duration. 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var currentDayNumber = (today.ToDateTime(TimeOnly.MinValue)
             - userPlan.StartDate.ToDateTime(TimeOnly.MinValue)).Days + 1;
